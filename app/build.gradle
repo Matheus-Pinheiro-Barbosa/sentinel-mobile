@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.megatronics.sentinel'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.megatronics.sentinel'
+        minSdk 26
+        targetSdk 35
+        versionCode 5
+        versionName '0.4.0'
+    }
+    signingConfigs {
+        release {
+            // Keystore + passwords come from environment variables only, never version control.
+            // Losing them means updates can no longer be signed with the same key.
+            storeFile System.getenv('SENTINEL_KEYSTORE') ? file(System.getenv('SENTINEL_KEYSTORE')) : null
+            storePassword System.getenv('SENTINEL_STORE_PASSWORD')
+            keyAlias 'sentinel'
+            keyPassword System.getenv('SENTINEL_KEY_PASSWORD') ?: System.getenv('SENTINEL_STORE_PASSWORD')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            debuggable false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { testImplementation 'junit:junit:4.13.2' }
