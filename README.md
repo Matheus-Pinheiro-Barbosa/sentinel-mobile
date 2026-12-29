@@ -1,44 +1,38 @@
 # Sentinel Mobile
 
-Aplicativo Android de monitoramento de segurança do próprio dispositivo, com foco em rede, Bluetooth e sinais de integridade do sistema. O projeto prioriza transparência, processamento local, baixo consumo e controles reversíveis.
+Aplicativo Android nativo para monitoramento transparente de conectividade, Bluetooth e segurança local do próprio dispositivo.
 
-## Objetivos do MVP
+## O que existe nesta versão
 
-- Exibir informações de conectividade e estado de rede disponíveis pelas APIs públicas do Android.
-- Monitorar eventos Bluetooth permitidos pelo sistema e mostrar o estado dos dispositivos pareados/conectados quando acessível.
-- Oferecer firewall local baseado em `VpnService`, com regras explícitas e configuráveis pelo usuário.
-- Registrar eventos localmente, com histórico compreensível e opção de apagar os registros.
-- Classificar eventos com regras determinísticas; qualquer camada de IA será auxiliar, local e explicável.
-- Evitar coleta desnecessária, telemetria oculta e envio de dados para servidores.
+- Projeto Kotlin + Jetpack Compose configurado com Gradle.
+- Painel inicial com estado de rede e Bluetooth.
+- Leitura de conectividade por APIs públicas do Android.
+- Consulta do estado Bluetooth com solicitação de permissão em tempo de execução.
+- Modelo determinístico de regras de firewall e testes unitários.
+- Declaração do serviço VPN e estrutura segura de ciclo de vida.
+- Documentação para agentes de desenvolvimento e limites da plataforma.
 
-## Limites importantes
+## O que ainda não está pronto
 
-O Android não concede a um aplicativo comum visibilidade irrestrita de todos os processos, sockets ou tráfego de outros aplicativos. `VpnService` permite implementar uma VPN local e filtrar o tráfego encaminhado por ela, mas não equivale a acesso root nem garante inspeção de todo o tráfego em qualquer cenário. Restrições variam conforme versão do Android, fabricante, permissões e configuração do usuário.
+**O firewall ainda não filtra nem encaminha pacotes.** O serviço VPN é intencionalmente um scaffold inativo. Não ativa uma VPN e não bloqueia tráfego. Um motor de encaminhamento real precisa ser implementado e testado em dispositivos físicos antes de habilitar essa função.
 
-O app não deve prometer “monitoramento total”, identificar processos que o sistema não expõe ou bloquear conexões fora do escopo efetivamente controlado.
+O histórico atual é demonstrativo e em memória; Room, persistência e detecção de ameaças ainda precisam ser implementados. O painel não representa uma auditoria completa do dispositivo.
 
-## Stack planejada
+## Build
 
-- Kotlin
-- Jetpack Compose
-- AndroidX / Lifecycle
-- Room para persistência local
-- `VpnService` para firewall local, com consentimento explícito do usuário
-- Testes unitários para regras, políticas e classificação
+Requisitos: Android Studio compatível com Android Gradle Plugin 8.9.1, JDK 17 e Android SDK 35.
 
-As versões de ferramentas e dependências devem ser fixadas e validadas durante a configuração do build.
+Abra a pasta do repositório no Android Studio e aguarde a sincronização Gradle. Para compilar em ambiente com Gradle instalado:
 
-## Estado
+```bash
+gradle assembleDebug
+gradle test
+```
 
-Este repositório está na fase de fundação: especificação, arquitetura e limites da plataforma. A implementação será dividida em etapas pequenas, testáveis e documentadas.
+O APK de debug, quando compilado, ficará em `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Princípios de segurança
+## Limites Android
 
-1. Consentimento explícito antes de iniciar uma VPN local.
-2. Nenhum modo furtivo ou coleta de dados de terceiros.
-3. Regras de bloqueio explicáveis, com allowlist e forma simples de desativar.
-4. Logs locais mínimos, protegidos e apagáveis.
-5. Falha segura: se o mecanismo não puder determinar algo, não inventar uma detecção.
-6. Não solicitar root nem permissões sem necessidade demonstrável.
+Aplicativos comuns não têm visibilidade irrestrita de processos, sockets e tráfego de outros apps. `VpnService` requer consentimento do usuário e só controla o tráfego efetivamente roteado por ele. Não equivale a root, descriptografia HTTPS ou proteção universal.
 
-Consulte [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ANDROID_LIMITATIONS.md](docs/ANDROID_LIMITATIONS.md) e [AGENTS.md](AGENTS.md) antes de implementar funcionalidades.
+Leia [docs/ANDROID_LIMITATIONS.md](docs/ANDROID_LIMITATIONS.md) e [AGENTS.md](AGENTS.md).
